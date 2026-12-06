@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>发热门诊 · 诊疗推演</title>
+<meta name="description" content="根据已有的症状与检查，逐步比较发热病因、概率、就医紧迫程度与用药选择。"><link rel="icon" href="data:,"><style>:root{--paper:#f4f6f5;--ink:#132e2b;--muted:#526861;--edge:#d5dfda;--teal:#126750;--teal-dark:#104439;--mint:#d9ede2;--white:#fff;--mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;--sans:"Inter","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:15px}body{margin:0;background:var(--paper);font:16px/1.55 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button,input,select{font:inherit}button{cursor:pointer;color:inherit}button:disabled{cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #c37b22;outline-offset:3px}button{border:0;background:none}h1,h2,h3,h4,p{margin:0}.shell{width:min(1224px,calc(100% - 80px));margin-inline:auto}.skip{position:absolute;left:-1000px}.skip:focus{left:10px;z-index:5;background:white}header{background:#fff;border-bottom:1px solid var(--edge)}.nav{height:64px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:760;letter-spacing:.03em}.mark{display:block;width:34px;height:34px;background:#175f4d;border-radius:10px;position:relative}.mark:before,.mark:after{content:"";background:#e2f5e9;position:absolute;border-radius:2px}.mark:before{width:18px;height:6px;left:8px;top:14px}.mark:after{height:18px;width:6px;left:14px;top:8px}nav{display:flex;gap:25px;align-items:center;height:100%;font-size:14px}nav>*{height:100%;display:flex;align-items:center;padding:0 2px}.current{color:var(--teal);box-shadow:inset 0 -3px var(--teal);font-weight:700}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:30px 0 24px}.caption{font-size:13px;letter-spacing:.12em;color:var(--teal);font-weight:650;display:flex;gap:8px;align-items:center}.line{width:23px;height:2px;background:#447f62}.intro h1{font-weight:760;letter-spacing:-.045em;font-size:clamp(34px,3.6vw,53px);line-height:1.25;margin:6px 0}.intro p,.privacy,.muted{color:var(--muted)}.actions{display:flex;gap:9px}.button{border-radius:7px;font-size:14px;font-weight:650;min-height:41px;padding:8px 16px;white-space:nowrap}.primary{color:white;background:var(--teal)}.primary:hover{background:#0c503f}.primary:disabled{background:#e0e9e4;color:#536a60}.ghost{background:#fff;border:1px solid #bccbc3}.ghost:hover,.groups button:not(.selected):hover,.frame:hover{background:#e8f2ec}
+.case{background:#12483f;color:#f2fff8;border-radius:15px;padding:20px 25px 22px;overflow:hidden;position:relative}.case-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.case-top>div{display:flex;align-items:center;gap:12px}.case-tag{font-size:13px;letter-spacing:.04em;background:#d1ecdc;color:#164a3a;border-radius:4px;padding:2px 8px;font-weight:700}.case-top h2{font-size:21px}.case-link{font-size:14px;color:#e0f2e8;border-bottom:1px solid #719d8d;padding:0}.vitals{margin-top:17px;display:grid;grid-template-columns:1.13fr 1.14fr 1.25fr 1fr 1fr}.metric{border-left:1px solid #447165;padding:0 20px;min-width:0}.metric:first-child{border:0;padding-left:0}.metric:last-child{padding-right:0}.metric small{color:#c4ded0;font-size:14px}.metric strong{display:block;font:500 clamp(24px,2.7vw,39px)/1.2 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:5px;letter-spacing:-.055em}.metric strong span{font:500 13px var(--sans);letter-spacing:0;color:#d0e5d8;margin-left:5px}.metric .warm{color:#ffdb91}
+.journey{display:flex;align-items:center;gap:24px;margin:16px 0;background:#fff;border:1px solid var(--edge);border-radius:12px;padding:13px 20px}.journey-label{flex:none}.journey-label h2{font-size:16px}.journey small,.record span,.live{font-size:13px;color:var(--muted)}.frames{display:flex;gap:9px;align-items:center;overflow:auto;padding:4px;min-width:0}.frame{display:flex;align-items:center;gap:8px;flex:none;border:1px solid var(--edge);border-radius:7px;background:white;padding:6px 11px;font-size:14px}.frame b{font:500 12px var(--mono);color:var(--muted)}.frame.on,.groups .selected{color:#145840;background:#e0f0e5;border-color:#a2c8af;font-weight:700}.frame.on b{color:var(--teal)}
+.workspace{display:grid;grid-template-columns:1.04fr 1fr;align-items:start;gap:18px}.panel{min-width:0;border:1px solid var(--edge);background:white;border-radius:13px;overflow:hidden}.panel-heading{display:flex;gap:10px;align-items:center;padding:18px 21px 12px}.panel-heading h2{font-size:21px;letter-spacing:-.035em}.section-icon{border-radius:7px;background:#e5f1e9;color:var(--teal);width:30px;height:30px;display:grid;place-content:center;font:bold 22px var(--sans)}.result-icon{font-size:25px}.live{margin-left:auto}.groups{display:flex;flex-wrap:wrap;gap:5px;padding:2px 20px 13px;border-bottom:1px solid var(--edge)}.groups button{border:1px solid transparent;padding:5px 8px;border-radius:5px;font-size:14px;color:#40574e}.group-intro{padding:18px 21px 0}.group-intro h3{font-size:21px}.group-intro p,.subnote,.result-copy,.source-list p,.reading{font-size:14px;line-height:1.65;color:var(--muted)}.group-intro p{margin-top:4px}
+.fieldset{padding:16px 21px 0}.fieldset:last-of-type{padding-bottom:18px}.fieldset h4{font-size:14px;line-height:1.5;color:#35584b;margin-bottom:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.field{display:flex;flex-direction:column;justify-content:flex-end;gap:5px;min-width:0;font-size:14px}.field .wrap{border:1px solid #b9cbc0;border-radius:6px;background:#fbfcfb;display:flex;align-items:center;overflow:hidden}.wrap:focus-within{box-shadow:0 0 0 2px #a3c9b0;border-color:#318367}.field input:not([type=checkbox]),select{width:100%;min-width:0;height:39px;padding:5px 10px;background:transparent;border:0;color:var(--ink)}.field input[type=number]{font-family:var(--mono);font-size:17px;appearance:textfield}.field input::-webkit-inner-spin-button{appearance:none}.field input::placeholder{font:14px var(--sans);color:#68786f}.field .unit{font:12px var(--mono);color:var(--muted);padding-right:8px;white-space:nowrap}.field select{font-size:14px;appearance:none;padding-right:25px}.choice{position:relative}.choice:after{content:"";border:solid #557365;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);height:6px;width:6px;position:absolute;right:12px;top:14px;pointer-events:none}.invalid .wrap{border-color:#ae403d}.field[aria-invalid=true]{color:#873537}.flag{grid-column:1/-1;display:flex;align-items:center;gap:9px;font-size:14px}.flag input{width:17px;height:17px;accent-color:var(--teal)}.record{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--edge);padding:14px 21px;background:#fafcfb}.inputs-note{margin:0 21px 18px;padding:11px 13px;background:#f1f6f3;border-radius:6px;font-size:14px;color:#40584c}.notice-history{padding:10px 15px;background:#fff1dd;color:#744915;margin-bottom:12px;border-radius:7px}
+.triage{margin:0 20px 14px;padding:10px 13px;border-radius:7px;background:#edf3ee;border-left:4px solid #78a38a}.triage.lv1{background:#f4f2e9;border-color:#ae9c6f}.triage.lv2{background:#fff1de;border-color:#be7921}.triage.lv3{background:#fce5e3;border-color:#b53934;color:#812720}.triage summary{cursor:pointer;font-size:15px;font-weight:700}.triage summary span{font-size:13px;font-weight:500;color:#50645a;margin-right:8px}.triage p{font-size:14px;margin-top:8px}.result-tabs{margin:0 20px;display:flex;border-bottom:1px solid var(--edge);gap:20px}.result-tabs button{font-size:15px;padding:5px 0 8px}.result-tabs .on{color:var(--teal);font-weight:700;box-shadow:inset 0 -3px var(--teal)}#output{padding:12px 20px 17px}.diagnosis,.med{border:1px solid var(--edge);border-radius:8px;margin-bottom:8px;background:#fff}.diagnosis:last-child,.med:last-child{margin:0}.diagnosis summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px 13px}.diagnosis summary::-webkit-details-marker{display:none}.diagnosis summary:after{content:"＋";font-size:16px;color:#587164}.diagnosis[open] summary:after{content:"−"}.diagnosis summary strong{margin-right:auto;font-size:17px}.badge{font-size:12px;font-weight:600;color:#3a6754;border-radius:4px;background:#edf4ee;padding:2px 6px}.dx-body{padding:0 13px 13px}.measure{margin-bottom:9px;background:#f1f7f2;border-radius:6px;padding:10px 12px}.measure .value{font:600 37px/1.15 var(--mono);letter-spacing:-.055em;color:var(--teal)}.measure .value small{font-size:19px}.measure .measure-name{font-size:13px;color:#38624f;margin-left:8px}.meter{height:5px;background:#d8e5d9;border-radius:8px;margin:8px 0 4px;overflow:hidden}.meter i{display:block;height:100%;background:#39825d}.cmp{font-size:13px;color:#4e6859}.dx-body p,.med p{font-size:15px;line-height:1.65;margin:6px 0}.next{color:#485f52}.source-link{color:#246e54;text-decoration:underline;text-decoration-color:#a5c4b4;text-underline-offset:3px;font-size:13px}.scenario{width:100%;font:14px var(--mono);border-collapse:collapse;margin-top:6px}.scenario td,.scenario th{text-align:right;padding:4px 6px;border-top:1px solid var(--edge)}.scenario th{text-align:left;font:13px var(--sans)}.med{padding:11px 13px}.med h3{font-size:16px}.result-copy{margin:0 0 10px}.privacy{font-size:13px;text-align:center;margin:23px auto 28px}footer{border-top:1px solid var(--edge);color:var(--muted);font-size:13px}footer>div{display:flex;justify-content:space-between;padding:16px 0}footer button{text-decoration:underline}
+dialog{width:min(640px,calc(100% - 26px));max-height:85vh;padding:0;border:1px solid var(--edge);border-radius:14px;color:var(--ink);box-shadow:0 20px 80px #0b352530}dialog::backdrop{background:#10392d70}.dialog-head{position:sticky;top:0;background:white;border-bottom:1px solid var(--edge);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;z-index:1}.dialog-head h2{font-size:22px}.close{font-size:24px;line-height:30px;min-width:36px;border-radius:5px;background:#edf2ef}#dialogBody{padding:18px 20px 22px}.example-choice{display:block;width:100%;text-align:left;border:1px solid var(--edge);padding:11px 14px;margin:8px 0;border-radius:7px}.example-choice:hover{background:#edf5ef}.example-choice strong,.example-choice span{display:block}.example-choice span{font-size:14px;color:var(--muted);margin-top:2px}.method h3{margin:14px 0 4px;font-size:17px}.method p{font-size:15px;line-height:1.7}.source-list{padding-left:20px}.source-list li{padding:6px 0}.source-list a{color:var(--teal);text-decoration:underline}.dialog-actions{display:flex;gap:10px;margin-top:18px}#notice:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173e32;color:white;border-radius:7px;padding:8px 16px;box-shadow:0 5px 20px #173e3222;font-size:14px;z-index:4}
+@media(max-width:950px){.shell{width:min(100% - 36px,1224px)}.workspace{gap:12px}.groups{gap:1px}.metric{padding:0 12px}.measure .measure-name{display:block;margin-left:0}}
+@media(max-width:740px){.shell{width:calc(100% - 24px)}.nav{height:53px}.brand{font-size:18px}.mark{transform:scale(.87)}nav{gap:12px;font-size:13px}.intro{align-items:flex-start;padding:20px 0 15px;flex-direction:column;gap:12px}.intro p{font-size:15px}.actions{align-self:flex-start}.case{padding:14px;border-radius:10px}.case-top h2{font-size:17px}.case-top>div{gap:6px;flex-wrap:wrap}.case-tag,.case-link{font-size:12px}.vitals{grid-template-columns:repeat(3,1fr);row-gap:13px}.metric:nth-child(4){border-left:0;padding-left:0}.metric strong{font-size:26px}.metric small{font-size:12px}.metric strong span{font-size:11px}.journey{gap:8px;display:block;padding:10px 11px}.journey-label{display:flex;align-items:center;gap:10px}.frames{margin-top:4px;padding-left:0}.workspace{grid-template-columns:1fr}.panel-heading{padding-top:14px}.group-intro{padding-top:13px}.privacy{text-align:left}.measure .measure-name{display:inline;margin-left:8px}.intro .button{min-height:37px}.results{scroll-margin-top:8px}.mobile-jump{display:inline-block!important}}
+.mobile-jump{display:none;color:var(--teal);margin-left:auto;font-size:14px;text-decoration:underline}.stage-info{margin:0 0 10px;color:#496854;font-size:13px}.data-error{color:#8e352c;font-size:14px;margin:8px 20px}.muted{font-size:14px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+#delta:not(:empty){padding:0 3px;margin:-6px 0 12px;font-size:13px;color:#496557}#delta summary{cursor:pointer}#delta ul{margin:6px 0;padding-left:22px}.subnote{margin-top:12px}.notice-history[role=alert]{border-left:4px solid #ae3832;color:#772e27;background:#fce9e6}
+@media(max-width:480px){.metric{padding:0 6px}.metric:nth-child(3) strong{font-size:20px;white-space:normal}.measure .measure-name{display:block;margin:0}.result-tabs button{padding-top:9px}}
+</style></head>
+<body><a class="skip" href="#workspace">跳到工作台</a>
+<header><div class="shell nav"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>发热门诊</a><nav aria-label="主导航"><a class="current" href="#workspace">诊疗工作台</a><button data-action="methods">方法与来源</button><a href="https://github.com/wanglu2016/fever-clinic-codex" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="top" class="shell">
+<section class="intro"><div><div class="caption"><span class="line"></span>临床推理教学工具</div><h1>发热诊疗推演</h1><p>逐步加入检查，对照病因判断、就医紧迫程度和用药依据。</p></div><div class="actions"><button data-action="examples" class="button ghost">切换示例</button><button data-action="new" class="button primary"><span aria-hidden="true">＋</span> 空白病例</button></div></section>
+<section class="case" aria-labelledby="caseName"><div class="case-top"><div><span id="caseTag" class="case-tag"></span><h2 id="caseName"></h2></div><button class="case-link" data-action="basic">编辑生命体征</button></div><div id="vitals" class="vitals"></div></section>
+<section class="journey" aria-labelledby="journeyTitle"><div class="journey-label"><h2 id="journeyTitle">证据轨迹</h2><small>点选阶段回看</small></div><div id="frames" class="frames"></div></section>
+<div id="delta"></div><div id="historyNote"></div>
+<div id="workspace" class="workspace">
+<section class="entry panel"><div class="panel-heading"><span class="section-icon" aria-hidden="true">＋</span><h2>录入证据</h2></div>
+<div id="groups" class="groups" role="group" aria-label="证据类别"></div>
+<div id="form"></div><div class="record"><span id="recordNote"></span><button class="button primary" id="save" data-action="save">记录这一步</button></div>
+</section>
+<section class="results panel" id="results"><div class="panel-heading"><span class="section-icon result-icon" aria-hidden="true">≋</span><h2>当前判断</h2><span class="live">随输入更新</span></div>
+<div id="triage"></div><div class="result-tabs" role="group" aria-label="判断类型"><button data-view="dx">鉴别诊断</button><button data-view="rx">用药参考</button></div>
+<div id="output"></div>
+</section></div>
+<p class="privacy">病例仅在本页内存中计算，刷新会清空。示例均为虚构。工具尚未经临床验证，真实患者的诊断与处方需由执业医师确认。</p>
+</main>
+<footer><div class="shell"><span>发热门诊 · 诊疗推演</span><button data-action="methods">查看研究与指南</button></div></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button data-action="close" class="close" aria-label="关闭弹窗">×</button></div><div id="dialogBody"></div></dialog>
+<div id="notice" role="status" aria-live="polite"></div><noscript>请启用 JavaScript，以运行本地诊疗推演。</noscript>
+<script>// All inputs are optional. Clinical output is a pure function of one observation.
+const Clinic = (() => {
+  const ranges = {
+    age: [0, 120], temp: [25, 46], spo2: [1, 100], sbp: [20, 300], dbp: [10, 220],
+    pulse: [10, 300], rr: [1, 140], hours: [0, 8760], wbc: [0, 1000],
+    neut: [0, 100], crp: [0, 1500], anc: [0, 100], fluPrior: [0.1, 99.9], covidPrior: [0.1, 99.9]
+  };
+  function num(d, k) {
+    if (d[k] == null || String(d[k]).trim() === '') return null;
+    const v = Number(d[k]);
+    const [lo, hi] = ranges[k];
+    return Number.isFinite(v) && v >= lo && v <= hi ? v : null;
+  }
+  function invalid(d) {
+    const keys = Object.keys(ranges).filter(k => d[k] != null && d[k] !== '' && num(d, k) === null);
+    const age = num(d, 'age'), sys = num(d, 'sbp'), dia = num(d, 'dbp');
+    if (age != null && (!Number.isInteger(age) || (d.unit !== 'mo' && age === 0))) keys.push('age');
+    if (sys != null && dia != null && sys <= dia) keys.push('dbp');
+    return keys;
+  }
+  function ageMonths(d) {
+    const age = num(d, 'age');
+    if (age == null || invalid(d).includes('age')) return null;
+    return d.unit === 'mo' ? age : age * 12;
+  }
+  function context(d) {
+    const m = ageMonths(d), t = num(d, 'temp'), hours = num(d, 'hours');
+    const fever = (t != null && t >= 38) || d.feverHx === 'yes' || d.centorFever === 'yes';
+    const resp = ['cough','sore','runny','ache','short'].some(k => d[k] === 'yes');
+    const ill = fever || resp || d.gi === 'yes' || d.urinary === 'yes' || d.flank === 'yes' ||
+      ['flu','covid','strep'].some(k => d[k] === 'pos') || d.fluPCR === 'pos' || d.covidPCR === 'pos' || d.xray === 'infiltrate';
+    const risk = (m != null && (m < 60 || m >= 780)) || [d.chronic,d.preg,d.immune,d.chemo].includes('yes');
+    return {m,t,hours,fever,resp,ill,risk};
+  }
+  const redFlags = {
+    severeBreath: '静息时呼吸困难、口唇发紫或呼吸费力',
+    confusion: '新发意识改变、难以唤醒或抽搐',
+    chest: '持续胸痛或胸部压迫感',
+    rash: '发热伴按压不褪色的皮疹，或剧烈头痛伴颈硬',
+    collapse: '晕厥、严重腹痛或明显循环不良'
+  };
+  function triage(d) {
+    const {m,t,fever,ill,risk,hours} = context(d);
+    const o = num(d,'spo2'), bp = num(d,'sbp'), rr = num(d,'rr'), pulse = num(d,'pulse'), anc = num(d,'anc');
+    const emergency = Object.entries(redFlags).filter(([k]) => d[k] === 'yes').map(([,s])=>s);
+    const today = [];
+    if (o != null && o <= 93) emergency.push('静息空气下血氧 ≤93%，需紧急评估');
+    else if (o != null && o <= 94) today.push('静息血氧 94%');
+    if (m != null && m < 3 && fever) emergency.push('未满 3 月龄，有 ≥38°C 的体温或明确发热史');
+    if (m != null && m >= 3 && m < 6 && t >= 39) today.push('3 至未满 6 月龄，体温 ≥39°C');
+    if (t != null && (t < 35 || t >= 41)) emergency.push('体温读数极端异常');
+    else if (t != null && (t < 36 || t >= 40)) today.push('体温明显异常');
+    if (ill && (d.chemo === 'yes' || anc != null && anc <= 0.5)) emergency.push('近期化疗或严重中性粒细胞减少，现有发热或感染线索');
+    const dia = num(d,'dbp');
+    if (d.preg === 'yes' && (bp >= 160 || dia >= 110)) emergency.push('妊娠或近期产后伴严重高血压');
+    if (bp >= 180 || dia >= 120) {
+      if (d.short === 'yes') emergency.push('严重高血压伴气促');
+      else today.push('血压显著升高，安静至少 1 分钟立即复测，若仍高尽快联系医师');
+    }
+    if (m != null && m >= 192) {
+      if (bp != null && bp <= 90) emergency.push('收缩压 ≤90 mmHg');
+      else if (bp != null && bp <= 100) today.push('收缩压 91–100 mmHg');
+      if (rr != null && rr >= 25) emergency.push('静息呼吸频率 ≥25 次/分');
+      else if (rr != null && rr >= 21) today.push('静息呼吸频率加快');
+      if (pulse != null && pulse > 130) emergency.push('静息心率 >130 次/分');
+    } else if (m == null && (bp != null && bp <= 90 || rr >= 25 || pulse > 130)) {
+      today.push('年龄未填，血压、呼吸或心率需要立即按年龄复核；如为成人请立即急诊');
+    }
+    if (m != null && m >= 216) {
+      if (pulse != null && pulse < 40 || rr != null && rr <= 8) emergency.push('成人静息心率或呼吸频率显著偏低');
+      else if (pulse != null && (pulse < 50 || pulse >= 120)) today.push('静息心率异常，建议复测和评估');
+    }
+    if (m != null && m < 60) {
+      if (rr != null && rr > 60) emergency.push('5 岁以下儿童呼吸频率 >60 次/分');
+      else if (rr != null && rr > (m>=12?40:m>=6?50:60)) today.push('儿童呼吸频率超过相应月龄的警戒值');
+      if (pulse != null && pulse > (m < 12 ? 160 : m < 24 ? 150 : 140)) today.push('儿童静息心率超过相应年龄阈值');
+    }
+    if (d.short === 'yes' || d.dehydrated === 'yes' || d.worse === 'yes') today.push('气促、不能正常补水或病程加重');
+    if (ill && risk) today.push('年龄、妊娠或基础病提示需要尽早评估');
+    if (ill && hours != null && hours >= 120) today.push('病程已达 5 天，症状仍持续');
+    if (d.xray === 'infiltrate') today.push('影像报告提示新发浸润或实变');
+    if (d.flank === 'yes' || (d.urinary === 'yes' && (fever || d.urine === 'pos'))) today.push('发热或异常尿检伴尿路症状，需排查上尿路感染');
+    if (d.strep === 'pos') today.push('链球菌检测阳性，需要结合咽部表现评估治疗');
+    if (anc != null && anc <= 0.5) today.push('中性粒细胞绝对值 ≤0.5 ×10⁹/L');
+    const crp = num(d,'crp'), wbc = num(d,'wbc'), neut = num(d,'neut');
+    const possibleLowAnc = anc == null && wbc != null && (wbc <= 0.5 || neut != null && wbc * neut / 100 <= 0.5);
+    if (possibleLowAnc && ill) emergency.push('血常规提示中性粒细胞可能严重减少，并有发热或感染线索');
+    else if (possibleLowAnc) today.push('血常规提示中性粒细胞可能严重减少');
+    if (crp != null && crp > 100) today.push('CRP 明显升高，需要医生查找炎症部位和原因');
+    else if (crp != null && crp >= 20 && m != null && m >= 216 && d.cough === 'yes' && fever)
+      today.push('发热伴咳嗽且 CRP 升高，建议联系门诊结合肺部查体复核');
+    const errors = invalid(d);
+    if (emergency.length) return {level:3, title:'立即急诊', reasons:emergency, action:'现在联系当地急救或就近急诊。中国大陆可拨 120。不要等待下一项检查或退热效果。'};
+    if (errors.length) return {level:2, title:'立即核对异常输入',reasons:['数值超出可解释范围，或单位、收缩压与舒张压不一致'],action:'立即复测并核对单位。若读数属实、患者明显不适或正在恶化，请立即就医。'};
+    if (today.length) return {level:2, title:'建议当日就医', reasons:today, action:'今天联系医生并说明这些情况。若呼吸困难、意识改变或病情快速加重，立即急诊。'};
+    if (m == null || t == null || o == null || d.dangerReview !== 'none' || !ill || (m < 216) || bp == null || rr == null || pulse == null ||
+        d.chronic !== 'no' || d.immune !== 'no' || d.chemo !== 'no' || d.preg !== 'no' || d.dehydrated !== 'no' || d.worse !== 'no')
+      return {level:1,title:'分诊信息仍不全',reasons:[],action:'核实年龄、生命体征、基础病、危险信号和病程变化。儿童还需要按年龄评估呼吸、精神状态与进食。出现严重不适请直接就医。'};
+    return {level:0,title:'可先对症观察',reasons:[],action:'目前已填信息未触发升级条件。复测生命体征；出现气促、胸痛、意识改变、不能补水或先好转后加重时及时就医。'};
+  }
+  function posterior(prior, sensitivity, specificity, positive) {
+    const p = prior / 100, detect = positive ? sensitivity : 1 - sensitivity;
+    const falseResult = positive ? 1 - specificity : specificity;
+    return 100 * p * detect / (p * detect + (1 - p) * falseResult);
+  }
+  const cards = (id, name, status, body, next, source, extra={}) => ({id,name,status,body,next,source,...extra});
+  function viral(d, k) {
+    const flu = k === 'flu', name = flu ? '流行性感冒' : '新型冠状病毒感染';
+    const ag = d[k], pcr = d[k+'PCR'], prior = num(d,k+'Prior'), timing = d[k+'Time'];
+    const source = flu ? 'fluTest' : 'covTest', ser = flu ? 0.623 : 0.730, spe = flu ? 0.982 : 0.991;
+    const note = flu ? '传统流感抗原汇总性能，敏感度 62.3%、特异度 98.2%。' : '有症状人群单次抗原汇总性能，敏感度 73.0%、特异度 99.1%。历史研究与当前试剂、变异株可能有差异。';
+    const next = flu ? '高度怀疑或重症风险较高时，请医生评估核酸检测及尽早治疗。' : '有症状且首次抗原阴性，可在 48 小时后复测或咨询核酸检测。';
+    if (pcr === 'pos' || pcr === 'neg') {
+      const conflict = (pcr === 'pos' && ag === 'neg') || (pcr === 'neg' && ag === 'pos');
+      return cards(k,name,conflict?'结果不一致':pcr==='pos'?'核酸检出':'核酸未检出',
+        (pcr === 'pos'?'分子检测找到了相应病毒核酸。':'本次样本未检出相应病毒核酸。')+'采样部位、时间与近期感染史会影响解释。'+(conflict?'抗原与核酸方向相反，请带两份报告核对。':''),
+        '结合临床判断当前症状的病因；同一病原的两项检测不重复相乘。',source);
+    }
+    if (ag === 'pos' || ag === 'neg') {
+      const positive = ag === 'pos', label = positive ? '抗原检出' : '抗原未检出';
+      if (timing !== 'eligible') return cards(k,name,label,'已录入抗原结果。'+(flu?'定量演算限定有相符症状、起病后头 4 天内采样的传统抗原。':'定量演算限定有症状时采样。')+'请补充采样条件。',next,source);
+      const scenarios = [10,30,60].map(p=>[p,posterior(p,ser,spe,positive)]);
+      return cards(k,name,prior == null ? '检后情景' : '条件概率', note+' 检前概率需要反映检测前已知的病史和当地流行情况。',next,source,
+        {value:prior==null?null:posterior(prior,ser,spe,positive),scenarios,prior,measure:'按设定检前概率演算',test:label});
+    }
+    if (prior != null) return cards(k,name,'检前假设','使用者设定检前概率。该数值未经过本地门诊数据校准。','录入相应抗原结果、采样条件后可查看检后概率。',source,{value:prior,measure:'使用者设定的检前概率'});
+    return cards(k,name,'症状可相容','流感、新冠及其他呼吸道病毒可有相似表现。现有信息不能把某一种病毒可靠地量化。','若结果会改变用药或隔离安排，可选择针对性病原检测。',source);
+  }
+  function pneumonia(d) {
+    const {m,hours} = context(d);
+    if (d.xray === 'infiltrate' || d.xray === 'clear') return cards('lung','肺炎',d.xray === 'infiltrate'?'影像支持':'影像未见浸润',
+      d.xray === 'infiltrate'?'本次胸片或 CT 报告提示新发浸润或实变，结合急性发热、咳嗽使肺炎更值得考虑。病毒和细菌均可引起肺炎。':'本次影像报告未见明确浸润。症状持续、低氧或病情进展时仍需复评。',
+      '医生结合听诊、病程及影像报告全文判断病因和治疗。','pneumonia');
+    const eligible = m != null && m >= 216 && d.cough === 'yes' && d.acuteCough === 'yes' && d.cohort === 'yes' && ![d.immune,d.chemo,d.preg].includes('yes') && (hours==null || hours<=672);
+    if (!eligible) return cards('lung','肺炎','尚难量化','肺炎分层研究针对因急性咳嗽到基层就诊的成人。仅凭发热或血常规无法套用该比例。','在症状查体中核实急性咳嗽主诉和研究适用条件，留意气促、低氧与肺部体征。','crp');
+    const crp = num(d,'crp'), t = num(d,'temp'), pulse=num(d,'pulse');
+    const findings = [d.runny === 'no',d.short==='yes',d.crackles==='yes',d.quiet==='yes',pulse>100,t>37.8,crp>30];
+    const complete = ['runny','short','crackles','quiet'].every(k => ['yes','no'].includes(d[k])) && t!=null && pulse!=null && crp!=null;
+    if (complete) {
+      const score=findings.filter(Boolean).length, value = score===0?0.7:score<3?3.8:18.2;
+      return cards('lung','肺炎','组合分层','7 项症状、体征及 CRP 合计 '+score+' 分。百分比是欧洲基层急性咳嗽成人对应分层中影像证实肺炎的比例。','听诊应来自医务人员。病情加重或低氧时优先评估严重度。','crp',{value,measure:'同类研究人群中的肺炎比例'});
+    }
+    if (crp!=null) {
+      const value=crp<20?3:crp<=30?5:crp<=50?7:crp<=100?15:35;
+      return cards('lung','肺炎','按 CRP 分层','CRP 为 '+crp+' mg/L。在欧洲基层急性咳嗽成人队列，与这一 CRP 范围相同的一组中，约有 '+value+'% 经影像发现肺炎。','CRP 受病程影响，不能确定病原。可补听诊或在医生判断下做胸部影像。','crp',{value,measure:'同类研究人群中的肺炎比例'});
+    }
+    return cards('lung','肺炎','研究人群基线','欧洲基层门诊 2,820 名急性咳嗽成人中，140 人有影像学肺炎。这个起点未按个人体征、季节或地区校准。','可比较加入 CRP、听诊或胸部影像后判断如何改变。','crp',{value:5,measure:'研究队列总体比例'});
+  }
+  function throat(d) {
+    if (d.strep === 'pos' || d.strep === 'neg') return cards('throat','A 组链球菌咽炎',d.strep==='pos'?'咽拭子抗原检出':'咽拭子抗原未检出',
+      d.strep==='pos'?'急性咽炎伴抗原阳性支持链球菌病因。无相符症状时需考虑携带状态。':'阴性降低可能性。对有症状的 3 岁及以上儿童和青少年，通常需用咽培养复核阴性抗原。','带检测结果由医生决定是否需要抗生素。','strep');
+    const m=ageMonths(d), t=num(d,'temp');
+    if (m==null || m<180 || d.sore!=='yes') return cards('throat','A 组链球菌咽炎','尚难量化','本页 Centor 分层仅用于 15 岁及以上、因急性咽痛就诊的人群。','有相符症状时可咨询是否需要咽拭子检测。','centor');
+    const feverItem=t!=null && t>38 || d.centorFever==='yes' ? 1 : d.centorFever==='no'?0:null;
+    const items=[feverItem,...[['cough','no'],['nodes','yes'],['exudate','yes']].map(([k,y])=>!d[k]?null:Number(d[k]===y))];
+    const missing=items.filter(x=>x===null).length, score=items.reduce((a,x)=>a+(x||0),0), rates=[7,12,21,38,57];
+    if(missing) return cards('throat','A 组链球菌咽炎','查体资料待补','Centor 四项中有 '+missing+' 项未知；可能落在 '+score+'–'+(score+missing)+' 分。未查的体征保留未知。','补问咳嗽和发热史，核实扁桃体渗出及颈前淋巴结压痛。','centor');
+    return cards('throat','A 组链球菌咽炎','Centor 研究分层','总分 '+score+'。美国急性咽痛就诊人群中，同分者的链球菌检测阳性率约 '+rates[score]+'%。','如需明确诊断，由医生选择抗原或咽培养；评分本身不能决定抗生素。','centor',{value:rates[score],measure:'同分研究人群的检测阳性率'});
+  }
+  function diagnoses(d) {
+    const c=context(d), list=[];
+    if (d.cough==='yes' || d.short==='yes' || d.xray && d.xray!=='unknown' || num(d,'crp')!=null) list.push(pneumonia(d));
+    for (const k of ['flu','covid']) if(c.resp || d[k] || d[k+'PCR'] || num(d,k+'Prior')!=null) list.push(viral(d,k));
+    if(d.sore==='yes'||d.strep) list.push(throat(d));
+    if(d.urinary==='yes'||d.flank==='yes'||d.urine) list.push(cards('urine','尿路感染 / 肾盂肾炎',d.urine==='pos'?'尿检有线索':'需结合症状',
+      (d.urine==='pos'?'白细胞或亚硝酸盐阳性可提供线索，单独阳性也可见于污染或无症状菌尿。':d.urine==='neg'?'尿筛查阴性不能完全排除感染。':'尿痛、尿频或腰肋痛有助于定位。')+' 发热伴腰痛尤其需要评估肾盂肾炎。','由医生评估尿培养和药敏，条件允许时在使用抗生素前留样。','urine'));
+    if(d.gi==='yes') list.push(cards('gut','急性胃肠炎','症状可相容','腹泻或呕吐可见于胃肠道感染，也可伴随其他疾病。','观察能否进水和排尿。明显腹痛、血便或脱水需要就医。','gut'));
+    const bacteria = d.wbc!=null && d.wbc!=='' || d.neut!=null && d.neut!=='' || num(d,'crp')!=null || num(d,'anc')!=null;
+    if (bacteria) list.push(cards('blood','血液检查的解释','非特异性证据',
+      ['wbc','neut','anc','crp'].filter(k=>num(d,k)!=null).map(k=>({wbc:'白细胞 ',neut:'中性粒细胞 ',anc:'中性粒细胞绝对值 ',crp:'CRP '}[k])+num(d,k)+({wbc:' ×10⁹/L',neut:'%',anc:' ×10⁹/L',crp:' mg/L'}[k])).join('，')+'。请按检验单的年龄参考范围解读。单项升高不能确定细菌感染，正常值也不能排除严重感染。','结合感染部位、病程、病原学与生命体征。','nhc'));
+    if(!list.length) list.push(cards('unknown','发热原因待明','证据不足',c.fever?'体温或病史支持发热。多种感染及非感染性疾病都可发热，仅凭体温不能分配各自的概率。':'填入已知资料即可开始。单有年龄、性别或正常体温不能判定发热病因。','先核实危险信号和年龄，再补充最突出的局部症状。','nhc'));
+    const priority=x=> x.test || x.status.includes('检出') && !x.status.includes('未检出') || x.status==='影像支持' || x.status==='结果不一致' ? 3 : x.value!=null || x.scenarios ? 2 : x.id==='blood'?1:0;
+    return list.sort((a,b)=>priority(b)-priority(a));
+  }
+  function medicines(d,tr) {
+    const {m,ill,resp,fever,risk,hours}=context(d), out=[];
+    const add=(name,detail,src)=>out.push({name,detail,src});
+    if(tr.level===3) { add('先急诊处理','带上已用药的名称、剂量与时间，以及检查报告。当前不要为试用退热药或等待病原结果延误就医。','urgent');return out; }
+    if(invalid(d).length){add('先核对输入','生命体征或检验数值存在录入问题。核对数值前暂缓生成用药参考。','urgent');return out;}
+    if(!ill){add('先明确需要缓解的症状','补充发热、疼痛、腹泻或其他不适，以及年龄、既往病史和用药情况。','nhc');return out;}
+    if(fever || resp) {
+      if(m==null) add('先核实年龄','成人和儿童的适用药物、剂量及剂型不同。先确认年龄和实际使用的制剂。','par');
+      else if(m<216) add('儿童退热与舒适护理','有明显不适时由儿科医生或药师根据月龄、体重和制剂浓度选对乙酰氨基酚或布洛芬。避免自行交替给药；儿童病毒感染避免阿司匹林。','child');
+      else if(d.preg==='yes') add('孕期或产后用药','发热请当日联系产科或医生。孕期常优先评估对乙酰氨基酚；避免自行使用布洛芬。','par');
+      else {
+        if(d.apap==='clear' && d.preg==='no' && d.chronic==='no' && d.preparation==='plain500') add('对乙酰氨基酚 · 0.5 g 普通片说明书','有发热不适或疼痛时，所引制剂成人单次 1 片（500 mg）；持续不适可间隔 4–6 小时再用，24 小时至多 4 片（2 g）。自行退热最多 3 天。仅对应这一规格与剂型，核对手中药盒并避免与含同成分药品叠加。','parLabel');
+        else if(d.apap==='clear') add('对乙酰氨基酚 · 对症','有发热不适或疼痛时可考虑单方普通片，按所持制剂说明书使用。核对复方感冒药成分及 24 小时累计量；自行退热一般不超过 3 天。','par');
+        else add('对乙酰氨基酚 · 待核药史',d.apap==='risk'?'已报告可能的用药风险，先请药师或医生核对；过敏者避免使用。':'先核对过敏、肝肾病、低体重、长期大量饮酒及正在使用的含相同成分药物。','par');
+        if(d.nsaid==='clear' && d.preg==='no' && d.dehydrated==='no' && d.chronic==='no')
+          add('布洛芬 · 备选','仍有明显不适时，可按单方制剂说明书选择。避免与其他非甾体抗炎药同服；出现脱水应重新核对适用性。','ibu');
+        else add('布洛芬 · 需核对',d.nsaid==='risk'?'已报告可能的禁忌或相互作用，请暂缓自行使用。':'需核对妊娠、肾病、脱水、消化道溃疡或出血、心血管病、抗凝药及既往对该类药物的反应。','ibu');
+      }
+    }
+    const fluConfirmed=d.flu==='pos'||d.fluPCR==='pos';
+    if(fluConfirmed || resp && (d.ache==='yes'||d.flu==='neg'||d.fluPrior||risk)) {
+      const text=risk || d.worse==='yes'?'重症高危或病情进展时应尽快联系医生评估奥司他韦等治疗；可在核酸回报前开始，超过 48 小时仍值得评估。':
+        hours==null?'补充起病时间和重症风险，供医生判断是否使用奥司他韦等抗病毒药。':hours<=48?'起病在 48 小时内，可与医生讨论奥司他韦等药物的预期获益与不良反应。':'普通轻症超过 48 小时后早期用药获益变小；若恶化或属高危，请尽快评估。';
+      add('流感抗病毒药 · 医生评估',text,'antiviral');
+    }
+    if(d.covid==='pos'||d.covidPCR==='pos') add('新冠抗病毒药 · 医生评估','高危患者应尽早联系医生。奈玛特韦/利托那韦通常需在起病 5 天内开始，处方前核对相互作用及肝肾功能。','covRx');
+    if(d.strep==='pos') add('链球菌咽炎 · 抗菌治疗','症状与阳性检测相符时，医生通常评估青霉素或阿莫西林；先核对过敏史。','strep');
+    else if(d.xray==='infiltrate'||d.flank==='yes'||d.urinary==='yes') add('抗菌治疗 · 医生评估','需根据感染部位、严重度、过敏史及当地耐药情况决定是否用药、选药和疗程。不要凭血常规自行选抗生素。',d.xray==='infiltrate'?'pneumonia':'urine');
+    if(d.gi==='yes') add('口服补液盐','能饮水时可按包装要求准确配制，小口频饮；持续不能进水、尿量明显减少或血便时就医。','gut');
+    if(!out.length) add('支持治疗','能饮水时少量多次补水，记录病情和已用药；由医生按症状及检查明确下一步。','nhc');
+    return out;
+  }
+  function assess(d) {
+    const tr=triage(d);
+    const showDiseaseEstimates = tr.level !== 3 && invalid(d).length === 0;
+    return {triage:tr, diagnoses:showDiseaseEstimates ? diagnoses(d) : [], meds:medicines(d,tr)};
+  }
+  return {ranges,invalid,ageMonths,posterior,assess,redFlags};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports=Clinic;
+</script><script>const Sources = {
+  nhc:['国家卫生健康委｜流行性感冒诊疗方案（2025 年版）','临床表现、辅助检查、重症征象与治疗。','https://www.nhc.gov.cn/wjw/ylyjs/202501/ac113876c97c47a7bd8c03c3c05ffa08/files/1741764832851_94226.pdf'],
+  crp:['van Vugt 等，BMJ，2013｜急性咳嗽成人的肺炎分层','欧洲基层成人，2,820 人，140 例影像学肺炎。使用 CRP 单项分层或表 4 的七项简化评分。','https://doi.org/10.1136/bmj.f2450'],
+  centor:['Fine 等，2012｜Centor 评分大样本验证','美国零售诊所急性咽痛人群。15 岁以上（含 15 岁）按 0 至 4 分分层。','https://pmc.ncbi.nlm.nih.gov/articles/PMC3627733/'],
+  fluTest:['Chartrand 等，2012｜传统流感快速抗原性能','汇总敏感度 62.3%，特异度 98.2%。不同年龄、试剂与病程存在异质性。','https://doi.org/10.7326/0003-4819-156-7-201204030-00403'],
+  fluTime:['CDC｜流感抗原检测的解释','有相符症状者发病 3–4 天内采样通常更准确。假阴性较常见。','https://www.cdc.gov/flu/hcp/testing-methods/rapidclin.html'],
+  covTest:['Dinnes 等，Cochrane，2022｜新冠快速抗原','采用有症状人群汇总值 73.0% / 99.1%；不同试剂、变异株与采样时点会改变结果。','https://pubmed.ncbi.nlm.nih.gov/35866452/'],
+  repeat:['FDA｜家用新冠抗原结果与复测','有症状者首次阴性后，间隔 48 小时再次检测。','https://www.fda.gov/medical-devices/coronavirus-covid-19-and-medical-devices/understanding-home-otc-covid-19-antigen-diagnostic-test-results'],
+  child:['NICE NG143｜5 岁以下儿童发热','月龄、危险体征、退热与复评。','https://www.nice.org.uk/guidance/ng143/chapter/Recommendations'],
+  urgent:['CDC｜流感症状与急症警示','呼吸困难、意识改变、胸痛、病情恶化等。','https://www.cdc.gov/flu/signs-symptoms/index.html'],
+  sepsis:['NICE NG253｜16 岁及以上疑似脓毒症评估','社区血压、呼吸及心率等严重度线索。页面实现部分警戒条件。','https://www.nice.org.uk/guidance/ng253'],
+  oxygen:['NHS｜家庭指氧仪读数与求助','低氧分级供参考；国内流感指南另列静息空气下 ≤93% 为重型标准之一。','https://www.derbyshirehealthcareft.nhs.uk/application/files/2516/0985/4125/C0719_COVID-Isolating-at-Home-Safety-Netting-Leaflet-Revised-FINAL-171220.pdf'],
+  bp:['美国心脏协会｜严重高血压','极高血压的复测、急症症状及就医。','https://www.heart.org/en/health-topics/high-blood-pressure/understanding-blood-pressure-readings/when-to-call-911-for-high-blood-pressure'],
+  neutropenia:['NICE CG151｜中性粒细胞减少性脓毒症','化疗后不适、中性粒细胞严重减少与紧急评估。','https://www.nice.org.uk/guidance/cg151'],
+  parLabel:['对乙酰氨基酚 0.5 g 普通片｜中文说明书','示例制剂的规格、给药间隔与每日上限，不能套用到其他剂型。','https://io.ctdm.org.cn/upload/ueditor/file/20231124/1700794168686049408.pdf'],
+  pregnancyBP:['NICE NG133｜妊娠高血压','严重高血压的界限与紧急处理。','https://www.nice.org.uk/guidance/ng133'],
+  par:['NHS｜成人对乙酰氨基酚','解热镇痛、重复成分、风险人群及说明书。','https://www.nhs.uk/medicines/paracetamol-for-adults/'],
+  ibu:['NHS｜成人布洛芬','适应证、药物相互作用、妊娠与禁忌。','https://www.nhs.uk/medicines/ibuprofen-for-adults/'],
+  antiviral:['CDC｜流感抗病毒治疗','高危、重症和病情进展时尽早治疗及用药时间窗。','https://www.cdc.gov/flu/hcp/antivirals/summary-clinicians.html'],
+  covRx:['CDC｜新冠门诊治疗','抗病毒治疗窗口、适用人群、药物相互作用。','https://www.cdc.gov/covid/hcp/clinical-care/outpatient-treatment.html'],
+  strep:['CDC｜A 组链球菌咽炎','病原学诊断、儿童阴性复核及抗菌治疗。','https://www.cdc.gov/group-a-strep/hcp/clinical-guidance/strep-throat.html'],
+  pneumonia:['NICE NG250｜肺炎的诊断与处理','肺炎的严重度、辅助检查及治疗。','https://www.nice.org.uk/guidance/ng250'],
+  urine:['NICE NG111｜急性肾盂肾炎','尿培养、抗菌药选择与转诊指征。','https://www.nice.org.uk/guidance/ng111/chapter/recommendations'],
+  gut:['NHS｜腹泻与呕吐','口服补液与就医条件。','https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/']
+};
+const yesno=[['yes','有'],['no','无']];
+const posneg=[['pos','阳性'],['neg','阴性']];
+const safety=[['clear','已核对，上述情况均无'],['risk','至少有一项或可能存在']];
+const F = {
+  age:['年龄','num',''],unit:['年龄单位',[['yr','岁'],['mo','月龄']]],sex:['性别',[['female','女'],['male','男'],['other','其他 / 不便说明']]],
+  temp:['实测体温','num','°C'],spo2:['静息空气下血氧','num','%'],sbp:['收缩压','num','mmHg'],dbp:['舒张压','num','mmHg'],pulse:['静息心率','num','次/分'],rr:['静息呼吸频率','num','次/分'],hours:['距首次症状','num','小时'],
+  feverHx:['本次病程中曾 ≥38°C',yesno],chronic:['慢性心肺、肝肾、代谢等疾病',yesno],preg:['妊娠或产后两周内',[['yes','是'],['no','否 / 不适用']]],
+  immune:['免疫功能低下',yesno],chemo:['近期接受抗肿瘤化疗',yesno],
+  dangerReview:['危险信号核实状态',[['none','已逐项核对，均无']]],
+  cough:['咳嗽',yesno],acuteCough:['此次因新发或加重的急性咳嗽就诊',[['yes','是，基层门诊 / 发病 ≤28 天'],['no','否']]],
+  cohort:['肺炎研究适用条件',[['yes','本病程首次基层就诊；非孕、免疫正常、近 1 月未用抗生素'],['no','有一项不符合']]],
+  sore:['此次因急性咽痛就诊',yesno],ache:['明显肌痛或全身酸痛',yesno],runny:['流涕',yesno],short:['气短或活动后气促',yesno],worse:['症状持续加重或好转后再加重',yesno],dehydrated:['不能正常喝水或尿量明显减少',yesno],
+  gi:['腹泻或呕吐',yesno],urinary:['尿痛、尿频或尿急',yesno],flank:['腰肋部疼痛',yesno],
+  centorFever:['本次病程中曾 >38°C',yesno],nodes:['查体发现颈前淋巴结压痛',yesno],exudate:['查体发现扁桃体渗出',yesno],
+  crackles:['听诊有湿啰音',yesno],quiet:['听诊呼吸音减弱',yesno],
+  wbc:['白细胞计数','num','×10⁹/L'],neut:['中性粒细胞比例','num','%'],crp:['C 反应蛋白（CRP）','num','mg/L'],anc:['中性粒细胞绝对值','num','×10⁹/L'],
+  flu:['流感传统快速抗原',posneg],fluPCR:['流感核酸',posneg],fluTime:['流感抗原采样条件',[['eligible','有相符症状，起病 4 天内'],['other','不符合或时点不确定']]],fluPrior:['流感检前概率 · 可选','num','%'],
+  covid:['新冠快速抗原',posneg],covidPCR:['新冠核酸',posneg],covidTime:['新冠抗原采样条件',[['eligible','采样时有症状'],['other','采样时无症状或不确定']]],covidPrior:['新冠检前概率 · 可选','num','%'],
+  strep:['A 组链球菌咽拭子抗原',posneg],xray:['胸片或胸部 CT 报告',[['infiltrate','报告提示新发浸润或实变'],['clear','未见明确浸润'],['other','其他或报告不确定']]],
+  urine:['尿试纸（白细胞 / 亚硝酸盐）',[['pos','至少一项阳性'],['neg','两项均阴性']]],
+  preparation:['手中对乙酰氨基酚的制剂',[['plain500','单方 0.5 g 普通片，与所引说明书相符'],['other','其他规格 / 复方 / 缓释 / 不确定']]],
+  apap:['对乙酰氨基酚风险核对',safety],nsaid:['布洛芬风险核对',safety]
+};
+Object.entries(Clinic.redFlags).forEach(([k,v])=>F[k]=[v,'flag']);
+const Groups=[
+  {id:'base',name:'基础信息',title:'基础信息与生命体征',desc:'填入实测值。婴儿请选择月龄，未测的项目留空。',sections:[
+    ['', ['age','unit','sex','hours','temp','spo2','sbp','dbp','pulse','rr','feverHx']],
+    ['重点人群',['chronic','preg','immune','chemo']],
+    ['危险信号',['severeBreath','confusion','chest','rash','collapse','dangerReview']]]},
+  {id:'sym',name:'症状查体',title:'症状与查体',desc:'“无”表示已经核实。未经询问或查体的项目可以留空。',sections:[
+    ['呼吸道与病程',['cough','acuteCough','cohort','sore','ache','runny','short','worse','dehydrated']],
+    ['其他部位',['urinary','flank','gi']],['门诊查体',['centorFever','nodes','exudate','crackles','quiet']]]},
+  {id:'lab',name:'抽血',title:'血液检查',desc:'照检验单录入已有项目，留意报告单位。CRP 是单独的炎症指标。',sections:[
+    ['', ['wbc','neut','crp','anc']]]},
+  {id:'virus',name:'病原检测',title:'病原检测',desc:'抗原与核酸分开记录。检前概率可留空，页面会列出三种假设供比较。',sections:[
+    ['流感',['flu','fluPCR','fluTime','fluPrior']],['新冠',['covid','covidPCR','covidTime','covidPrior']],['链球菌',['strep']]]},
+  {id:'other',name:'影像与尿检',title:'影像与尿检',desc:'按报告结论选择。影像可以帮助定位感染，病原仍需结合其他证据判断。',sections:[
+    ['', ['xray','urine']]]},
+  {id:'drug',name:'用药史',title:'核对用药条件',desc:'请把正在使用的复方感冒药、止痛药和长期处方药一并核对。',sections:[
+    ['对乙酰氨基酚：过敏、肝肾病、体重低于 50 kg、长期大量饮酒、已服同成分药或有潜在相互作用',['apap','preparation']],
+    ['布洛芬：过敏或服药后喘息、胃溃疡或出血、心肝肾病、抗凝药、其他非甾体抗炎药',['nsaid']],
+    ['与选药有关的情况',['preg','dehydrated','chronic']]]}
+];
+const normalAdult={unit:'yr',dangerReview:'none',chronic:'no',preg:'no',immune:'no',chemo:'no',dehydrated:'no',worse:'no'};
+const Examples=[
+  {id:'cough',name:'成人发热伴咳嗽',desc:'从首诊、抽血到胸片，看肺炎判断怎样变化。',focus:1,frames:[
+    ['首诊测量','base',{...normalAdult,age:34,sex:'female',temp:38.6,spo2:97,sbp:118,dbp:76,pulse:96,rr:18,hours:36,cough:'yes',acuteCough:'yes',cohort:'yes'}],
+    ['加入抽血','lab',{wbc:11.2,neut:77,crp:68}],
+    ['加入胸片','other',{xray:'infiltrate'}]]},
+  {id:'flu',name:'流感季的阴性抗原',desc:'高检前概率时，一次阴性还剩下多少可能？',focus:1,frames:[
+    ['病史与体温','base',{age:69,unit:'yr',temp:39.1,spo2:96,hours:24,ache:'yes',cough:'yes',fluPrior:60}],
+    ['抗原阴性','virus',{flu:'neg',fluTime:'eligible'}],['核酸阳性','virus',{fluPCR:'pos'}]]},
+  {id:'throat',name:'急性咽痛',desc:'先问症状，再看查体和咽拭子分别提供了什么。',focus:1,frames:[
+    ['问诊','sym',{age:26,unit:'yr',sore:'yes',temp:38.3,cough:'no'}],
+    ['补充查体','sym',{exudate:'yes',nodes:'no'}],['咽拭子阳性','virus',{strep:'pos'}]]},
+  {id:'urine',name:'发热伴尿痛',desc:'尿路症状给诊断指出了另一个方向。',focus:0,frames:[
+    ['初次测量','base',{age:43,sex:'female',unit:'yr',temp:38.4,spo2:98,hours:12}],
+    ['补充症状','sym',{urinary:'yes',flank:'yes'}],['尿检阳性','other',{urine:'pos'}]]},
+  {id:'baby',name:'小月龄婴儿发热',desc:'只有月龄和体温，也足以改变就医紧迫程度。',focus:1,frames:[
+    ['仅知月龄','base',{age:2,unit:'mo'}],['测得体温','base',{temp:38.1}]]}
+];
+</script><script>(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const fmt = n => Number(n.toFixed(1)).toString();
+  const pct = n => n>0 && n<0.05 ? '<0.1' : n<100 && n>99.95 ? '>99.9' : fmt(n);
+  const sourceLink = k => '<a class="source-link" target="_blank" rel="noopener noreferrer" href="'+esc(Sources[k][2])+'">'+esc(Sources[k][0])+'</a>';
+  let frames=[],drafts=new Map(),idx=0,data={},group='base',view='dx',example=null,custom=false;
+  let nextAction=null,timer=null;
+  const openDx = new Set(); let defaultOpen=true;
+  const clean = d => Object.fromEntries(Object.entries(d).filter(([,v])=>v!=='' && v!=null).map(([k,v])=>[k,String(v)]).sort(([a],[b])=>a.localeCompare(b)));
+  const dirty = () => JSON.stringify(clean(data))!==JSON.stringify(clean(frames[idx].data));
+  function loadExample(e) {
+    example=e;custom=false;let running={};frames=e.frames.map(([name,g,addition],i)=>{
+      running={...running,...addition};return {name,group:g,data:{...running},parent:i-1};
+    });
+    drafts=new Map();selectFrame(e.focus,false);
+  }
+  function blank() {
+    example=null;custom=false;drafts=new Map();frames=[{name:'开始记录',group:'base',data:{unit:'yr'},parent:-1}];selectFrame(0,false);
+  }
+  function selectFrame(i,keep=true) {
+    if(keep) {if(dirty()) drafts.set(idx,{...data}); else drafts.delete(idx);}
+    idx=i;data={...(drafts.get(i)||frames[i].data)};group=frames[i].group;view='dx';openDx.clear();defaultOpen=true;render();
+  }
+  function message(s) {byId('notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>byId('notice').textContent='',2400);}
+  function openDialog(title,body) {
+    const dialog=byId('modal');byId('dialogTitle').textContent=title;byId('dialogBody').innerHTML=body;
+    if(!dialog.open) dialog.showModal();dialog.scrollTop=0;
+  }
+  function replaceCase(fn) {
+    if(dirty() || drafts.size || custom) {
+      nextAction=fn;openDialog('结束当前病例？','<p>切换后，当前病例的编辑和阶段记录将清空。</p><div class="dialog-actions"><button class="button ghost" data-action="close">保留当前病例</button><button class="button primary" data-action="confirm">切换病例</button></div>');
+    } else {byId('modal').close();fn();}
+  }
+  function methods() {
+    const body='<div class="method"><h3>四条定量路径</h3><p>肺炎使用欧洲急性咳嗽成人队列。只有主诉、只有 CRP、补齐七项体征、取得影像报告，对应四种不同解释。链球菌咽炎使用急性咽痛人群的 Centor 分层。流感和新冠抗原使用贝叶斯公式。</p><h3>检前概率从哪里来？</h3><p>可根据本地区同季节、症状相近的就诊人群与临床评估填写。缺少可靠先验时展示 10%、30%、60% 三个假设。检后赔率等于检前赔率乘以似然比。阳性似然比为敏感度 ÷（1 − 特异度），阴性似然比为（1 − 敏感度）÷ 特异度。汇总检测性能是群体估计。页面给出的条件结果并无个体校准或置信区间。</p><h3>怎样读这些结果？</h3><p>肺炎描述感染部位，流感、新冠描述病原，几者可以同时成立。不同卡片的百分比不能相加。血常规、CRP 和症状之间有关联，工具不会把它们当作独立证据连续相乘。没有合适研究时给出定性判断。</p><h3>分诊和用药</h3><p>面向一般急性发热教学。红旗采用部分保守规则，不能排除脓毒症、脑膜炎等危险病因；儿童、妊娠、长期低氧或高海拔等情况需要单独评估。体温、血压、血氧请按正确方法复测；症状危急时立即求助。用药参考区分缓解不适和病因治疗。项目未经临床前瞻性验证。</p><h3>研究、指南与说明书</h3><ul class="source-list">'+Object.values(Sources).map(([name,detail,url])=>'<li><a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(name)+'</a><p>'+esc(detail)+'</p></li>').join('')+'</ul></div>';
+    openDialog('方法与来源',body);
+  }
+  function field(k) {
+    const [label,kind,unit]=F[k];const v=data[k]??'';
+    if(kind==='flag') return '<label class="flag"><input type="checkbox" data-key="'+k+'" '+(v==='yes'?'checked':'')+'>'+esc(label)+'</label>';
+    const id='f-'+k;
+    let control;
+    if(kind==='num'){
+      const [min,max]=Clinic.ranges[k];
+      control='<input type="number" step="'+(k==='age'?'1':'any')+'" min="'+min+'" max="'+max+'" id="'+id+'" data-key="'+k+'" value="'+esc(v)+'" placeholder="未填写"><span class="unit">'+esc(unit)+'</span>';
+    }else{
+      const unknown=k==='unit'?'':('<option value="">'+(['flu','covid','strep','fluPCR','covidPCR','xray','urine'].includes(k)?'未查 / 未知':'未知 / 未核实')+'</option>');
+      control='<select id="'+id+'" data-key="'+k+'">'+unknown+kind.map(([val,txt])=>'<option value="'+val+'" '+(String(v)===val?'selected':'')+'>'+esc(txt)+'</option>').join('')+'</select>';
+    }
+    return '<label class="field" for="'+id+'"><span>'+esc(label)+'</span><span class="wrap '+(kind==='num'?'':'choice')+'">'+control+'</span></label>';
+  }
+  function renderForm() {
+    const g=Groups.find(g=>g.id===group);
+    byId('groups').innerHTML=Groups.map(item=>'<button data-group="'+item.id+'" aria-pressed="'+(item.id===group)+'" class="'+(item.id===group?'selected':'')+'">'+esc(item.name)+'</button>').join('');
+    byId('form').innerHTML='<div class="group-intro"><h3>'+esc(g.title)+'</h3><p>'+esc(g.desc)+'</p></div>'+g.sections.map(([label,keys])=>'<div class="fieldset">'+(label?'<h4>'+esc(label)+'</h4>':'')+'<div class="grid">'+keys.map(field).join('')+'</div></div>').join('')+
+      (group==='lab'?'<p class="inputs-note">白细胞和中性粒细胞可提示炎症反应。若想知道此次抽血是否提高了肺炎的可能，可结合急性咳嗽的主诉查看 CRP 分层。</p>':'')+'<div id="errors"></div>';
+  }
+  function renderVitals() {
+    byId('caseTag').textContent=example?'虚构示例':'自行录入';
+    byId('caseName').textContent=example?example.name:'我的病例';
+    const age=data.age!=null && data.age!=='' ? data.age+(data.unit==='mo'?' 月龄':' 岁') : '—';
+    const sex={male:'男',female:'女',other:'其他'}[data.sex]||'';
+    const row=(label,v,u,cls='')=>'<div class="metric"><small>'+label+'</small><strong class="'+cls+'">'+esc(v)+'<span>'+esc(u)+'</span></strong></div>';
+    const val=k=>data[k]==null || data[k]===''?'—':data[k];
+    byId('vitals').innerHTML=row('实测体温',val('temp'),'°C',Number(data.temp)>=38?'warm':'')+row('静息血氧',val('spo2'),'%')+row('血压',val('sbp')+' / '+val('dbp'),'mmHg')+row('距起病',val('hours'),'小时')+row('年龄 / 性别',age,sex);
+  }
+  function renderFrames() {
+    byId('frames').innerHTML=frames.map((f,i)=>'<button data-frame="'+i+'" '+(i===idx?'aria-current="step"':'')+' class="frame '+(i===idx?'on':'')+'"><b>'+String(i+1).padStart(2,'0')+'</b>'+esc(f.name)+(drafts.has(i)||i===idx&&dirty()?' *':'')+'</button>').join('');
+  }
+  function dxCard(x,old,opened) {
+    let numbers='';
+    if(x.value!=null) {
+      let compare='';
+      if(x.prior!=null && x.scenarios) compare='检前假设 '+fmt(x.prior)+'% · '+x.test;
+      else if(old?.value!=null && old.value!==x.value) compare='上一阶段 '+fmt(old.value)+'%（'+old.measure+'）';
+      numbers='<div class="measure"><span class="value">'+esc(pct(x.value))+'<small>%</small></span><span class="measure-name">'+esc(x.measure)+'</span><div class="meter" aria-hidden="true"><i style="width:'+x.value+'%"></i></div>'+(compare?'<div class="cmp">'+esc(compare)+'</div>':'')+'</div>';
+    }
+    if(x.scenarios){
+      numbers+='<div class="measure"><div class="cmp">'+esc(x.test)+' · 不同检前假设的演算</div><table class="scenario"><tbody><tr><th scope="row">检前假设</th>'+x.scenarios.map(([p])=>'<td>'+fmt(p)+'%</td>').join('')+'</tr><tr><th scope="row">检后概率</th>'+x.scenarios.map(([,p])=>'<td>'+esc(pct(p))+'%</td>').join('')+'</tr></tbody></table></div>';
+    }
+    if(!numbers && old?.value!=null && x.id==='lung' && ['影像支持','影像未见浸润'].includes(x.status)) numbers='<p class="stage-info">影像前的研究人群参考值为 '+fmt(old.value)+'%。获得影像后应直接解读报告。</p>';
+    return '<details class="diagnosis" data-card="'+x.id+'" '+(opened?'open':'')+'><summary><strong>'+esc(x.name)+'</strong><span class="badge">'+esc(x.status)+'</span></summary><div class="dx-body">'+numbers+'<p>'+esc(x.body)+'</p><p class="next">'+esc(x.next)+'</p>'+sourceLink(x.source)+'</div></details>';
+  }
+  function result() {
+    const a=Clinic.assess(data),t=a.triage,errs=Clinic.invalid(data),modified=dirty();
+    const parent=modified?idx:frames[idx].parent;
+    const before=parent>=0?Clinic.assess(frames[parent].data):null;
+    const oldData=parent>=0 ? frames[parent].data : {};
+    const changes=Object.keys({...oldData,...data}).filter(k=>String(data[k]??'')!==String(oldData[k]??''));
+    const display=(k,v)=>{
+      if(v==null || v==='') return '未知';
+      const [,type,unit]=F[k];
+      if(Array.isArray(type)) return type.find(([key])=>key===v)?.[1]||v;
+      return type==='flag'?'有':String(v)+(unit?' '+unit:'');
+    };
+    byId('delta').innerHTML=parent<0||!changes.length?'':'<details><summary>相较第 '+(parent+1)+' 阶段，'+changes.length+' 项证据有变化</summary><ul>'+changes.map(k=>'<li><b>'+esc(F[k][0])+'</b>　'+esc(display(k,oldData[k]))+' → '+esc(display(k,data[k]))+'</li>').join('')+'</ul></details>';
+    const triageOpen=t.level>=2 || byId('triage').querySelector('details')?.open && byId('triage').dataset.level===String(t.level);
+    byId('triage').dataset.level=t.level;
+    byId('triage').innerHTML='<details class="triage lv'+t.level+'" '+(triageOpen?'open':'')+'><summary><span>就医分级</span>'+esc(t.title)+'</summary><p>'+esc(t.reasons.join('；'))+'</p><p>'+esc(t.action)+'</p></details>';
+    let topNote='';
+    if(t.level===3) topNote='立即急诊。'+t.reasons.join('；')+'。'+t.action;
+    else if(idx<frames.length-1 && Clinic.assess(frames[frames.length-1].data).triage.level===3) topNote='正在回看早期阶段；最新阶段曾触发立即急诊。请按最新病情处理。';
+    byId('historyNote').innerHTML=topNote?'<div class="notice-history" role="alert">'+esc(topNote)+'</div>':'';
+    document.querySelectorAll('[data-view]').forEach(b=>{const on=b.dataset.view===view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+    if(view==='rx') {
+      byId('output').innerHTML='<p class="result-copy">按本阶段的年龄、症状、时间窗和用药风险生成。</p>'+a.meds.map(m=>'<article class="med"><h3>'+esc(m.name)+'</h3><p>'+esc(m.detail)+'</p>'+sourceLink(m.src)+'</article>').join('');
+    }else if(t.level===3 || errs.length) {
+      byId('output').innerHTML='<article class="med"><h3>'+esc(t.level===3?'先处理紧急情况':'先核对异常输入')+'</h3><p>'+esc(t.level===3?'病因仍可继续评估。门诊研究概率无法指导这个阶段的紧急处置。':t.action)+'</p></article>';
+    }else {
+      byId('output').innerHTML=a.diagnoses.map((x,i)=>dxCard(x,before?.diagnoses.find(y=>y.id===x.id),openDx.has(x.id)||defaultOpen&&i===0)).join('')+'<p class="subnote">各诊断可重叠，百分比不能相加。</p>';
+    }
+    byId('save').disabled=!modified || errs.length>0;
+    byId('recordNote').textContent=modified?'当前修改已参与判断，尚未记入轨迹。':'编辑任意项目后，可保存为新阶段。';
+    byId('errors').innerHTML=errs.length?'<p class="data-error" role="alert">请核对 '+esc(errs.map(k=>F[k][0]).join('、'))+' 的数值、单位与范围。未满 1 岁请输入月龄。</p>':'';
+    document.querySelectorAll('.field').forEach(el=>{const input=el.querySelector('[data-key]');const bad=errs.includes(input.dataset.key);el.classList.toggle('invalid',bad);input.setAttribute('aria-invalid',bad);});
+  }
+  function render(){renderVitals();renderFrames();renderForm();result();}
+  function edited(el) {
+    const k=el.dataset.key;if(!k) return;
+    const value=el.type==='checkbox'?(el.checked?'yes':''):el.validity?.badInput?'输入无效':el.value;
+    if(value==='') delete data[k];else data[k]=value;
+    if(k==='dangerReview' && value==='none') {
+      for(const key of Object.keys(Clinic.redFlags)){delete data[key];const cb=document.querySelector('[data-key="'+key+'"]');if(cb) cb.checked=false;}
+    } else if(k in Clinic.redFlags && value==='yes'){
+      delete data.dangerReview;const control=document.querySelector('[data-key="dangerReview"]');if(control) control.value='';
+    }
+    renderVitals();renderFrames();result();
+  }
+  byId('form').addEventListener('input',e=>edited(e.target));
+  byId('output').addEventListener('click',e=>{
+    const summary=e.target.closest('summary');if(!summary)return;
+    const dx=summary.parentElement;
+    if(defaultOpen){byId('output').querySelectorAll('details[open]').forEach(d=>openDx.add(d.dataset.card));defaultOpen=false;}
+    if(dx.open)openDx.delete(dx.dataset.card);else openDx.add(dx.dataset.card);
+  });
+  function save() {
+    if(!dirty()||Clinic.invalid(data).length) return;
+    const base=frames[idx].data,changed=Object.keys({...data,...base}).filter(k=>String(data[k]??'')!==String(base[k]??''));
+    const name=changed.length===1?F[changed[0]][0]:'更新'+Groups.find(g=>g.id===group).name;
+    frames.push({data:{...data},parent:idx,group,name});drafts.delete(idx);custom=true;selectFrame(frames.length-1,false);message('已记录本阶段，可在证据轨迹中回看。');
+  }
+  byId('modal').addEventListener('close',()=>{nextAction=null;});
+  document.addEventListener('click',e=>{
+    const el=e.target.closest('button');if(!el)return;
+    if(el.dataset.group){group=el.dataset.group;renderForm();result();return;}
+    if(el.dataset.view){view=el.dataset.view;result();return;}
+    if(el.dataset.frame!=null){selectFrame(Number(el.dataset.frame));return;}
+    if(el.dataset.example){const ex=Examples.find(x=>x.id===el.dataset.example);replaceCase(()=>loadExample(ex));return;}
+    switch(el.dataset.action){
+      case 'examples':openDialog('选择示例病例','<p class="reading">选择一个虚构病例，再点选证据轨迹中的不同阶段。</p>'+Examples.map(x=>'<button class="example-choice" data-example="'+x.id+'"><strong>'+esc(x.name)+'</strong><span>'+esc(x.desc)+'</span></button>').join(''));break;
+      case 'new':replaceCase(blank);break;
+      case 'confirm':{const fn=nextAction;nextAction=null;byId('modal').close();fn?.();break;}
+      case 'basic':group='base';renderForm();result();document.getElementById('workspace').scrollIntoView();break;
+      case 'save':save();break;
+      case 'methods':methods();break;
+      case 'close':byId('modal').close();break;
+    }
+  });
+  document.querySelector('.entry .panel-heading').insertAdjacentHTML('beforeend','<a class="mobile-jump" href="#results">查看判断</a>');
+  loadExample(Examples[0]);
+})();
+</script></body></html>

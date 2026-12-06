@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>发热门诊 · 诊疗推演</title>
+<meta name="description" content="根据已有的症状与检查，逐步比较发热病因、概率、就医紧迫程度与用药选择。"><link rel="icon" href="data:,"><style>/*STYLE*/</style></head>
+<body><a class="skip" href="#workspace">跳到工作台</a>
+<header><div class="shell nav"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>发热门诊</a><nav aria-label="主导航"><a class="current" href="#workspace">诊疗工作台</a><button data-action="methods">方法与来源</button><a href="https://github.com/wanglu2016/fever-clinic-codex" target="_blank" rel="noopener noreferrer">GitHub</a></nav></div></header>
+<main id="top" class="shell">
+<section class="intro"><div><div class="caption"><span class="line"></span>临床推理教学工具</div><h1>发热诊疗推演</h1><p>逐步加入检查，对照病因判断、就医紧迫程度和用药依据。</p></div><div class="actions"><button data-action="examples" class="button ghost">切换示例</button><button data-action="new" class="button primary"><span aria-hidden="true">＋</span> 空白病例</button></div></section>
+<section class="case" aria-labelledby="caseName"><div class="case-top"><div><span id="caseTag" class="case-tag"></span><h2 id="caseName"></h2></div><button class="case-link" data-action="basic">编辑生命体征</button></div><div id="vitals" class="vitals"></div></section>
+<section class="journey" aria-labelledby="journeyTitle"><div class="journey-label"><h2 id="journeyTitle">证据轨迹</h2><small>点选阶段回看</small></div><div id="frames" class="frames"></div></section>
+<div id="delta"></div><div id="historyNote"></div>
+<div id="workspace" class="workspace">
+<section class="entry panel"><div class="panel-heading"><span class="section-icon" aria-hidden="true">＋</span><h2>录入证据</h2></div>
+<div id="groups" class="groups" role="group" aria-label="证据类别"></div>
+<div id="form"></div><div class="record"><span id="recordNote"></span><button class="button primary" id="save" data-action="save">记录这一步</button></div>
+</section>
+<section class="results panel" id="results"><div class="panel-heading"><span class="section-icon result-icon" aria-hidden="true">≋</span><h2>当前判断</h2><span class="live">随输入更新</span></div>
+<div id="triage"></div><div class="result-tabs" role="group" aria-label="判断类型"><button data-view="dx">鉴别诊断</button><button data-view="rx">用药参考</button></div>
+<div id="output"></div>
+</section></div>
+<p class="privacy">病例仅在本页内存中计算，刷新会清空。示例均为虚构。工具尚未经临床验证，真实患者的诊断与处方需由执业医师确认。</p>
+</main>
+<footer><div class="shell"><span>发热门诊 · 诊疗推演</span><button data-action="methods">查看研究与指南</button></div></footer>
+<dialog id="modal" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button data-action="close" class="close" aria-label="关闭弹窗">×</button></div><div id="dialogBody"></div></dialog>
+<div id="notice" role="status" aria-live="polite"></div><noscript>请启用 JavaScript，以运行本地诊疗推演。</noscript>
+<script>/*CLINICAL*/</script><script>/*CONTENT*/</script><script>/*UI*/</script></body></html>
