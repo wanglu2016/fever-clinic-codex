@@ -1,8 +1,10 @@
 # 发热门诊
 
+**[在线使用《发热门诊》](https://wanglu2016.github.io/fever-clinic-codex/)**
+
 一个可以回看推理过程的中文发热诊疗教学工具。只有体温可以开始；只做抽血、只测病毒、追加查体或影像，都可以独立录入。每加入一项证据，页面重新给出病因判断、就医紧迫程度和用药参考。
 
-**使用方式**　[下载单文件网页](https://github.com/wanglu2016/fever-clinic-codex/raw/refs/heads/main/index.html)，用浏览器打开即可。无需安装、登录、联网或申请 API。病例只存在当前页面内存，刷新即清空。应用不上传病例，也不将输入写入浏览器存储。
+**离线使用**　[下载单文件网页](https://github.com/wanglu2016/fever-clinic-codex/raw/refs/heads/main/index.html)，用浏览器打开即可。无需安装、登录、联网或申请 API。病例只存在当前页面内存，刷新即清空。应用不上传病例，也不将输入写入浏览器存储。
 
 ## 看一个病例
 
